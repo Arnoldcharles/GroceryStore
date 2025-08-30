@@ -1,21 +1,22 @@
 "use client";
 import { useCart } from "@/context/CartContext";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function CartPage() {
   const { cart, removeFromCart, clearCart } = useCart();
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   const total = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
   const handleFlutterwavePayment = () => {
     if (typeof window === "undefined") return;
-
     setLoading(true);
 
     // @ts-ignore
     window.FlutterwaveCheckout({
-      public_key: process.env.NEXT_PUBLIC_FLUTTERWAVE_KEY, // 👈 from .env
+      public_key: process.env.NEXT_PUBLIC_FLUTTERWAVE_KEY,
       tx_ref: Date.now().toString(),
       amount: total,
       currency: "NGN",
@@ -34,9 +35,9 @@ export default function CartPage() {
         console.log("Payment successful", data);
         clearCart();
         setLoading(false);
+        router.push("/success"); // ✅ redirect here
       },
       onclose: function () {
-        console.log("Payment closed");
         setLoading(false);
       },
     });
